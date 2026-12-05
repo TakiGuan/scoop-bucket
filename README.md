@@ -1,0 +1,69 @@
+# Personal Scoop bucket
+
+Unofficial, per-user Windows x64 packaging of the official Ego browser. The browser is downloaded from Citro Labs, verified and extracted without running its installer. Browser binaries remain subject to [Citro Labs' terms](https://lite.ego.app/terms).
+
+## Installation
+
+After the first verified release has been published:
+
+```powershell
+scoop bucket add personal https://github.com/TakiGuan/scoop-bucket
+scoop install personal/ego-lite
+ego
+ego-browser --version
+```
+
+Close Ego before updating or uninstalling it:
+
+```powershell
+scoop update
+scoop update ego-lite
+```
+
+The package preserves the existing green deployment layout. User data remains in `%LOCALAPPDATA%\Citro Labs\ego\User Data`. The executable path uses Chromium's default product mode, with app GUID `{A1C510F7-9F72-4268-BFF2-1483F1902A8B}`. The official download uses the Lite app GUID `{712B23BF-E734-4038-BE42-D5736B6D9570}`. These are different selectors and must not be substituted for one another.
+
+The launch wrappers register the actual selected version in the 32-bit view of HKCU, including after `scoop reset ego-lite@<version>`. Registration does not disable updates. This package does not install the vendor updater or remove an existing one. Always launch through `ego` or `ego-browser` so registration follows a reset.
+
+## Existing manual installation
+
+The previous Scoop-like script does not create Scoop installation metadata. Do not install this package over that directory. Close the browser, back up the application, shims and registry, and move the old application directory outside `scoop\apps` before installing. Keep the profile in place. Never delete the profile to migrate.
+
+## Release workflow
+
+The workflow checks the official browser update endpoint every six hours. The upstream GitHub releases contain the SDK, not the browser. Scheduled jobs can be delayed and may stop after prolonged inactivity in a public repository.
+
+For a new version, the workflow:
+
+1. Downloads the complete official CRX3 and checks its published size and SHA-256.
+2. Extracts the signed mini-installer, verifies Citro Labs Authenticode signatures and checks browser versions and runtime files.
+3. Creates a draft release containing the unchanged CRX3, the Scoop support scripts, SHA256SUMS and provenance.
+4. Verifies every uploaded asset's GitHub SHA-256 digest, then publishes the release.
+5. Commits the manifest only after publication succeeds.
+
+Existing assets are never overwritten. A changed upstream hash for an unchanged version fails the job. Failed jobs retain the existing manifest. A draft release can be inspected and retried.
+
+The owner has chosen Release mirroring for personal use. The repository variable `ALLOW_BINARY_MIRROR=true` enables the update job. Set it to `false` to stop future uploads. Existing assets remain until explicitly removed. This choice does not establish redistribution permission, and the public SDK license does not cover the browser.
+
+Release URLs do not depend on expiring vendor download links, but installation still requires access to GitHub. There is no guarantee that every network can reach it. Support scripts are immutable within a browser release. A same-version support fix requires a reviewed replacement release and manifest rather than overwriting existing assets.
+
+Private repositories require Git authentication to add the bucket, and a token with read access for release downloads. Scoop accepts the process-scoped `SCOOP_GH_TOKEN` variable. Do not commit tokens or store them in this repository.
+
+## Local verification
+
+```powershell
+pwsh -NoProfile -File .\tests\Test-Ego.ps1
+pwsh -NoProfile -File .\tests\Test-Publish.ps1
+pwsh -NoProfile -File .\scripts\Update-Ego.ps1 -Proxy http://127.0.0.1:10808
+```
+
+The last command builds and verifies a release candidate under the system temporary directory. It does not publish, install, launch or upgrade the browser. Downloads and signed URLs are not committed. Tests use a separate temporary registry key and generated PE fixtures. Publication tests mock GitHub and verify draft ordering, retries and failures without making network requests.
+
+To verify a candidate against an existing Scoop checkout without touching the live installation:
+
+```powershell
+pwsh -NoProfile -File .\tests\Test-Install.ps1 -CandidateDirectory '<candidate path>' -ScoopDirectory "$env:USERPROFILE\scoop\apps\scoop\current"
+```
+
+This checks the real extraction and install hooks in TEMP, using an isolated registry key. It does not launch the browser or modify the user PATH.
+
+Only x64 Windows and per-user Scoop installs are supported. Public redistribution and local migration are separate from building a release candidate.

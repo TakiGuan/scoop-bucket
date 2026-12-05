@@ -1,0 +1,6 @@
+*.crx3
+*.exe
+*.zip
+*.log
+artifacts/
+.test-results/

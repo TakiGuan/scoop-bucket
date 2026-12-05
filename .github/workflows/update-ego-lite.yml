@@ -1,0 +1,46 @@
+name: Update Ego Lite
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-ego-lite
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: vars.ALLOW_BINARY_MIRROR == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Test package logic
+        shell: pwsh
+        run: |
+          ./tests/Test-Ego.ps1
+          ./tests/Test-Publish.ps1
+      - name: Verify and publish official payload
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALLOW_BINARY_MIRROR: ${{ vars.ALLOW_BINARY_MIRROR }}
+        run: ./scripts/Update-Ego.ps1 -Repository $env:GITHUB_REPOSITORY -Publish
+      - name: Commit verified manifest
+        shell: pwsh
+        run: |
+          git add bucket/ego-lite.json
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot stage the verified manifest.' }
+          git diff --cached --exit-code -- bucket/ego-lite.json
+          if ($LASTEXITCODE -eq 0) { exit 0 }
+          if ($LASTEXITCODE -ne 1) { throw 'Cannot inspect the manifest diff.' }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          $version = (Get-Content bucket/ego-lite.json -Raw | ConvertFrom-Json).version
+          git commit -m "chore(ego-lite): update to $version"
+          if ($LASTEXITCODE -ne 0) { throw 'Commit failed.' }
+          git push origin HEAD:main
+          if ($LASTEXITCODE -ne 0) { throw 'Push failed.' }
