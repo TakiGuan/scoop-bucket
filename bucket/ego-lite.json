@@ -1,0 +1,46 @@
+{
+  "version": "0.6.4.31",
+  "description": "Ego browser and agent CLI, extracted from the signed official Windows package.",
+  "homepage": "https://lite.ego.app/",
+  "license": {
+    "identifier": "Proprietary",
+    "url": "https://lite.ego.app/terms"
+  },
+  "depends": "main/7zip",
+  "architecture": {
+    "64bit": {
+      "hash": [
+        "67e7b0fc117b58938d1df11d6312736289e3cf24fdd43f362b3d41f1fa65943f",
+        "8b56791481afde4ce9112007f8111bb69138155d811cd51f55fbf351d4b65db7"
+      ],
+      "url": [
+        "https://github.com/TakiGuan/scoop-bucket/releases/download/ego-lite-0.6.4.31/ego-0.6.4.31-x64.crx3",
+        "https://github.com/TakiGuan/scoop-bucket/releases/download/ego-lite-0.6.4.31/scoop-support.zip"
+      ]
+    }
+  },
+  "pre_install": [
+    "if ($global) { throw \"Only per-user installation is supported.\" }",
+    "& \"$dir\\ego-scoop.ps1\" -Action Prepare -Directory $dir -Version $version"
+  ],
+  "bin": [
+    [
+      "ego.cmd",
+      "ego"
+    ],
+    [
+      "ego-browser.cmd",
+      "ego-browser"
+    ]
+  ],
+  "post_install": "& \"$dir\\ego-scoop.ps1\" -Action Register -Directory $dir -Version $version",
+  "pre_uninstall": "& \"$dir\\ego-scoop.ps1\" -Action CheckStopped -Directory $dir -Version $version",
+  "uninstaller": {
+    "script": "& \"$dir\\ego-scoop.ps1\" -Action Unregister -Directory $dir -Version $version"
+  },
+  "notes": [
+    "User data stays in %LOCALAPPDATA%\\Citro Labs\\ego\\User Data.",
+    "Close Ego before updating. The pv registration tracks the real selected version.",
+    "The vendor updater is not installed. Existing updater services are not changed."
+  ]
+}
