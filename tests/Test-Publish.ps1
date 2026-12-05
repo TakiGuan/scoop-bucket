@@ -34,7 +34,7 @@ function Test-EgoPayload { }
         switch ($a[0..1] -join ' ') {
             'release view' {
                 if (-not $fake.Release) { $global:LASTEXITCODE = 1; return }
-                @{ isDraft = $fake.Release.draft; assets = $fake.Release.assets } | ConvertTo-Json -Depth 5 -Compress
+                @{ databaseId = 123; isDraft = $fake.Release.draft; assets = $fake.Release.assets } | ConvertTo-Json -Depth 5 -Compress
             }
             'release create' { $fake.Release = @{ draft = $true; assets = @() } }
             'release upload' {
@@ -46,6 +46,7 @@ function Test-EgoPayload { }
             default {
                 if ($a[0] -ne 'api') { throw "Unexpected mocked gh call: $($a -join ' ')" }
                 if (-not $fake.Release) { $global:LASTEXITCODE = 1; return }
+                if ($fake.Release.draft -and $a[1] -like '*/tags/*') { $global:LASTEXITCODE = 1; return }
                 $json = $fake.Release | ConvertTo-Json -Depth 5 -Compress
                 if ($fake.BadDigest) { $json = $json.Replace('sha256:', 'bad:') }
                 $json

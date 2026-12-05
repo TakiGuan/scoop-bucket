@@ -119,10 +119,10 @@ The CRX3 payload is unchanged from the official update service. Its size and SHA
 
 Browser binaries remain subject to https://lite.ego.app/terms. This is an unofficial personal Scoop package.
 "@ | Set-Content -LiteralPath $notes -Encoding utf8
-$existing = & gh release view $tag --repo $Repository --json isDraft,assets 2>$null | ConvertFrom-Json
+$existing = & gh release view $tag --repo $Repository --json databaseId,isDraft,assets 2>$null | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) {
     Invoke-Gh @('release', 'create', $tag, '--repo', $Repository, '--draft', '--title', "Ego $($update.Version)", '--notes-file', $notes) | Out-Null
-    $existing = Invoke-Gh @('release', 'view', $tag, '--repo', $Repository, '--json', 'isDraft,assets') | ConvertFrom-Json
+    $existing = Invoke-Gh @('release', 'view', $tag, '--repo', $Repository, '--json', 'databaseId,isDraft,assets') | ConvertFrom-Json
 }
 foreach ($name in @($packageName, 'scoop-support.zip', 'SHA256SUMS', 'provenance.json')) {
     if (@($existing.assets | Where-Object name -eq $name).Count -eq 0) {
@@ -130,7 +130,8 @@ foreach ($name in @($packageName, 'scoop-support.zip', 'SHA256SUMS', 'provenance
         Invoke-Gh @('release', 'upload', $tag, (Join-Path $OutputDirectory $name), '--repo', $Repository) | Out-Null
     }
 }
-$release = Invoke-Gh @('api', "repos/$Repository/releases/tags/$tag") | ConvertFrom-Json
+# Drafts are addressable by ID, while the tag endpoint only resolves published releases.
+$release = Invoke-Gh @('api', "repos/$Repository/releases/$($existing.databaseId)") | ConvertFrom-Json
 foreach ($name in @($packageName, 'scoop-support.zip', 'SHA256SUMS', 'provenance.json')) {
     $asset = @($release.assets | Where-Object name -eq $name)
     $expected = (Get-FileHash -LiteralPath (Join-Path $OutputDirectory $name) -Algorithm SHA256).Hash.ToLowerInvariant()
