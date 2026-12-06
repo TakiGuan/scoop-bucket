@@ -50,8 +50,10 @@ try {
     }
     $common = Join-Path $dir 'Ego.Common.ps1'
     $content = Get-Content $common -Raw
+    $userDataPath = Join-Path $temp 'localappdata\Citro Labs\ego\User Data'
     $isolated = $content -replace '(?m)^\$EgoRegistryPath = .*$', ('$EgoRegistryPath = ''' + $registryPath + '''')
-    Assert ($isolated -ne $content) 'Registry isolation must replace the production path'
+    $isolated = $isolated -replace '(?m)^\$EgoUserDataPath = .*$', ('$EgoUserDataPath = ''' + $userDataPath + '''')
+    Assert ($isolated -ne $content -and $isolated.Contains($userDataPath)) 'Isolation must replace production registry and user data paths'
     Set-Content $common $isolated -Encoding utf8
     Invoke-HookScript -HookType pre_install -Manifest $manifest -ProcessorArchitecture '64bit'
     Assert (-not (Test-Path (Join-Path $dir 'mini_installer_uncompressed.exe'))) 'The installer must be removed after extraction'
@@ -62,6 +64,7 @@ try {
     $key = $registry.OpenSubKey($registryPath)
     try { Assert ($key.GetValue('pv') -eq $version) 'The install hook must register the real version' }
     finally { $key.Dispose() }
+    Assert ((Get-Item -LiteralPath $userDataPath -Force).LinkType -eq 'Junction') 'The install hook must create the User Data junction'
     foreach ($name in @('ego', 'ego-browser')) {
         Assert (Test-Path (Join-Path $env:SCOOP "shims\$name.cmd")) 'Scoop must create the launcher shim'
         $wrapper = Get-Content (Join-Path $dir "$name.cmd") -Raw
@@ -74,6 +77,8 @@ try {
     $key = $registry.OpenSubKey($registryPath)
     try { Assert ($null -eq $key.GetValue('pv')) 'Uninstall must remove only the test registration' }
     finally { $key.Dispose() }
+    Assert (-not (Get-Item -LiteralPath $userDataPath -Force -ErrorAction SilentlyContinue)) 'Uninstall must remove the owned User Data junction'
+    Assert (Test-Path -LiteralPath (Join-Path $env:SCOOP 'persist\ego-lite\User Data')) 'Uninstall must preserve persisted User Data'
     Write-Output 'PASS: real Scoop schema, extraction, signed payload, install hooks, junction, shims, PowerShell 5.1 registration and uninstall hooks. No browser was launched.'
 } finally {
     $registry.DeleteSubKeyTree($registryPath, $false)

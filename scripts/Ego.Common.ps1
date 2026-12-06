@@ -3,6 +3,7 @@ $ErrorActionPreference = 'Stop'
 $EgoAppId = '{712B23BF-E734-4038-BE42-D5736B6D9570}'
 $EgoRegistryPath = 'Software\Citro Labs\Update\Clients\{A1C510F7-9F72-4268-BFF2-1483F1902A8B}'
 $EgoRegistryOwner = 'EgoLiteScoopRoot'
+$EgoUserDataPath = Join-Path $env:LOCALAPPDATA 'Citro Labs\ego\User Data'
 
 function ConvertFrom-EgoResponse([string] $Content) {
     $json = $Content -replace '^\)\]\}''\r?\n', ''
@@ -157,5 +158,47 @@ function Remove-EgoRegistration([string] $Directory, [string] $Version) {
     } finally {
         if ($key) { $key.Dispose() }
         $registry.Dispose()
+    }
+}
+
+function Get-EgoPersistUserDataPath([string] $Directory) {
+    $full = [IO.Path]::GetFullPath($Directory).TrimEnd('\')
+    $appDir = Split-Path $full
+    $root = Split-Path (Split-Path $appDir)
+    return [IO.Path]::GetFullPath((Join-Path $root ("persist\$(Split-Path $appDir -Leaf)\User Data"))).TrimEnd('\')
+}
+
+function Get-EgoJunctionTarget($Item) {
+    $raw = [string](@($Item.Target)[0])
+    if (-not $raw) { return '' }
+    return [IO.Path]::GetFullPath(($raw -replace '^\\\?\?\\', '')).TrimEnd('\')
+}
+
+function Set-EgoUserDataLink([string] $Directory) {
+    $target = Get-EgoPersistUserDataPath $Directory
+    $link = [IO.Path]::GetFullPath($EgoUserDataPath).TrimEnd('\')
+    New-Item -ItemType Directory -Path $target -Force | Out-Null
+    $existing = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
+    if ($existing) {
+        $isJunction = (($existing.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) -and ($existing.LinkType -eq 'Junction')
+        if (-not $isJunction) {
+            throw "Existing user data found at $link. Close Ego and move it to $target before installing."
+        }
+        $currentTarget = Get-EgoJunctionTarget $existing
+        if ($currentTarget -ieq $target) { return }
+        throw "User data junction points to another location: $currentTarget"
+    }
+    New-Item -ItemType Directory -Path (Split-Path $link) -Force | Out-Null
+    New-Item -ItemType Junction -Path $link -Target $target | Out-Null
+}
+
+function Remove-EgoUserDataLink([string] $Directory) {
+    $target = Get-EgoPersistUserDataPath $Directory
+    $link = [IO.Path]::GetFullPath($EgoUserDataPath).TrimEnd('\')
+    $existing = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
+    if (-not $existing) { return }
+    $isJunction = (($existing.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) -and ($existing.LinkType -eq 'Junction')
+    if ($isJunction -and (Get-EgoJunctionTarget $existing) -ieq $target) {
+        [IO.Directory]::Delete($link)
     }
 }

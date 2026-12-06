@@ -44,10 +44,14 @@ exit /b %code%
         }
         Remove-Item -LiteralPath $package
     }
-    'Register' { Set-EgoRegistration $Directory $Version }
+    'Register' {
+        Set-EgoRegistration $Directory $Version
+        Set-EgoUserDataLink $Directory
+    }
     'CheckStopped' { Assert-EgoStopped (Split-Path $Directory) }
     'Unregister' {
         Assert-EgoStopped (Split-Path $Directory)
+        Remove-EgoUserDataLink $Directory
         Remove-EgoRegistration $Directory $Version
     }
 }

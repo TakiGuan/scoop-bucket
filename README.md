@@ -20,13 +20,13 @@ scoop update
 scoop update ego-lite
 ```
 
-The package preserves the existing green deployment layout. User data remains in `%LOCALAPPDATA%\Citro Labs\ego\User Data`. The executable path uses Chromium's default product mode, with app GUID `{A1C510F7-9F72-4268-BFF2-1483F1902A8B}`. The official download uses the Lite app GUID `{712B23BF-E734-4038-BE42-D5736B6D9570}`. These are different selectors and must not be substituted for one another.
+The package preserves the existing green deployment layout. Starting with releases built from this branch, user data is stored in Scoop `persist\ego-lite\User Data` and linked from `%LOCALAPPDATA%\Citro Labs\ego\User Data` via an NTFS junction. The executable path uses Chromium's default product mode, with app GUID `{A1C510F7-9F72-4268-BFF2-1483F1902A8B}`. The official download uses the Lite app GUID `{712B23BF-E734-4038-BE42-D5736B6D9570}`. These are different selectors and must not be substituted for one another.
 
 The launch wrappers register the actual selected version in the 32-bit view of HKCU, including after `scoop reset ego-lite@<version>`. Registration does not disable updates. This package does not install the vendor updater or remove an existing one. Always launch through `ego` or `ego-browser` so registration follows a reset.
 
 ## Existing manual installation
 
-The previous Scoop-like script does not create Scoop installation metadata. Do not install this package over that directory. Close the browser, back up the application, shims and registry, and move the old application directory outside `scoop\apps` before installing. Keep the profile in place. Never delete the profile to migrate.
+The previous Scoop-like script does not create Scoop installation metadata. Do not install this package over that directory. Close the browser, back up the application, shims and registry, and move the old application directory outside `scoop\apps` before installing. Move an existing `%LOCALAPPDATA%\Citro Labs\ego\User Data` directory into `<scoop>\persist\ego-lite\User Data` before installing so registration can create the junction without touching existing data. Never delete the profile to migrate.
 
 ## Release workflow
 

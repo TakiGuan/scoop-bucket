@@ -91,10 +91,11 @@ $manifest = [ordered]@{
         '& "$dir\ego-scoop.ps1" -Action Prepare -Directory $dir -Version $version'
     )
     bin = @(@('ego.cmd', 'ego'), @('ego-browser.cmd', 'ego-browser'))
+    persist = 'User Data'
     post_install = '& "$dir\ego-scoop.ps1" -Action Register -Directory $dir -Version $version'
     pre_uninstall = '& "$dir\ego-scoop.ps1" -Action CheckStopped -Directory $dir -Version $version'
     uninstaller = @{ script = '& "$dir\ego-scoop.ps1" -Action Unregister -Directory $dir -Version $version' }
-    notes = @('User data stays in %LOCALAPPDATA%\Citro Labs\ego\User Data.',
+    notes = @('User data is stored in Scoop persist and linked from %LOCALAPPDATA%\Citro Labs\ego\User Data.',
         'Close Ego before updating. The pv registration tracks the real selected version.',
         'The vendor updater is not installed. Existing updater services are not changed.')
 }

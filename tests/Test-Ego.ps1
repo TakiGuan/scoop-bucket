@@ -43,6 +43,7 @@ Assert-Throws { ConvertFrom-EgoResponse ($json.Replace('0.6.4.31', 'latest')) } 
 
 $temp = Join-Path ([IO.Path]::GetTempPath()) ('ego-bucket-test-' + [guid]::NewGuid().ToString('N'))
 $EgoRegistryPath = 'Software\EgoBucketTests\' + [guid]::NewGuid().ToString('N')
+$EgoUserDataPath = Join-Path $temp 'localappdata\Citro Labs\ego\User Data'
 $registry = [Microsoft.Win32.RegistryKey]::OpenBaseKey('CurrentUser', 'Registry32')
 try {
     foreach ($version in @('0.6.4.28', '0.6.4.31')) {
@@ -122,7 +123,33 @@ public class Fixture {}
     $archive = [IO.Compression.ZipFile]::Open($badZip, 'Create')
     try { $archive.CreateEntry('../escape.txt') | Out-Null } finally { $archive.Dispose() }
     Assert-Throws { Expand-EgoArchive $badZip (Join-Path $temp 'unpacked') } 'Unsafe archive path'
-    Write-Output 'PASS: response validation, full packages, URL trust, versions, registry ownership, rollback, signatures, hashes and archive paths.'
+
+    $persistData = Join-Path $temp 'scoop\persist\ego-lite\User Data'
+    Set-EgoUserDataLink $oldDir
+    $linkItem = Get-Item -LiteralPath $EgoUserDataPath -Force
+    Assert ($linkItem.LinkType -eq 'Junction' -and (Get-EgoJunctionTarget $linkItem) -ieq $persistData) 'Register must link User Data to Scoop persist'
+    Set-Content -LiteralPath (Join-Path $persistData 'marker.txt') -Value 'keep'
+    Set-EgoUserDataLink (Join-Path $temp 'scoop\apps\ego-lite\0.6.4.31')
+    Remove-EgoUserDataLink $oldDir
+    Assert (-not (Get-Item -LiteralPath $EgoUserDataPath -Force -ErrorAction SilentlyContinue)) 'Unregister must remove owned User Data junction'
+    Assert ((Get-Content -LiteralPath (Join-Path $persistData 'marker.txt') -Raw).Trim() -eq 'keep') 'Unregister must preserve persisted User Data'
+
+    New-Item -ItemType Directory -Path $EgoUserDataPath -Force | Out-Null
+    Set-Content -LiteralPath (Join-Path $EgoUserDataPath 'real.txt') -Value 'real'
+    Assert-Throws { Set-EgoUserDataLink $oldDir } 'Existing user data found'
+    Remove-EgoUserDataLink $oldDir
+    Assert (Test-Path -LiteralPath (Join-Path $EgoUserDataPath 'real.txt')) 'Unregister must not delete a real User Data directory'
+    Remove-Item -LiteralPath $EgoUserDataPath -Recurse -Force
+
+    $otherData = Join-Path $temp 'other-data'
+    New-Item -ItemType Directory -Path $otherData -Force | Out-Null
+    New-Item -ItemType Junction -Path $EgoUserDataPath -Target $otherData | Out-Null
+    Assert-Throws { Set-EgoUserDataLink $oldDir } 'points to another location'
+    Remove-EgoUserDataLink $oldDir
+    Assert ((Get-Item -LiteralPath $EgoUserDataPath -Force).LinkType -eq 'Junction') 'Unregister must preserve a foreign junction'
+    [IO.Directory]::Delete($EgoUserDataPath)
+
+    Write-Output 'PASS: response validation, full packages, URL trust, versions, registry ownership, rollback, signatures, hashes, archive paths and User Data junction.'
 } finally {
     $registry.DeleteSubKeyTree($EgoRegistryPath, $false)
     $registry.Dispose()
