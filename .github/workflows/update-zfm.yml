@@ -1,0 +1,53 @@
+name: Update ZFM
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 */6 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-zfm
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      SCOOP_COMMIT: e6aa3b366bdee8ed138c1e0f7b85192ebdd35d0f
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Download pinned Scoop tools
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'scoop-tools'
+          $archive = Join-Path $env:RUNNER_TEMP 'scoop.zip'
+          Invoke-WebRequest -Uri "https://codeload.github.com/ScoopInstaller/Scoop/zip/$env:SCOOP_COMMIT" -OutFile $archive
+          Expand-Archive -LiteralPath $archive -DestinationPath $root
+          $scoopDir = Join-Path $root "Scoop-$env:SCOOP_COMMIT"
+          "SCOOP_DIR=$scoopDir" >> $env:GITHUB_ENV
+      - name: Synchronize ZFM manifest
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          & (Join-Path $env:SCOOP_DIR 'bin/checkver.ps1') -App ./bucket/zfm.json -Update -ForceUpdate -ThrowError
+          ./tests/Test-Zfm.ps1 -ScoopDirectory $env:SCOOP_DIR
+      - name: Commit verified manifest
+        shell: pwsh
+        run: |
+          git add bucket/zfm.json
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot stage the verified manifest.' }
+          git diff --cached --exit-code -- bucket/zfm.json
+          if ($LASTEXITCODE -eq 0) { exit 0 }
+          if ($LASTEXITCODE -ne 1) { throw 'Cannot inspect the manifest diff.' }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          $version = (Get-Content bucket/zfm.json -Raw | ConvertFrom-Json).version
+          git commit -m "chore(zfm): update to $version"
+          if ($LASTEXITCODE -ne 0) { throw 'Commit failed.' }
+          git push origin HEAD:main
+          if ($LASTEXITCODE -ne 0) { throw 'Push failed.' }

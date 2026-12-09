@@ -1,13 +1,36 @@
 # Personal Scoop bucket
 
-Unofficial, per-user Windows x64 packaging of the official Ego browser. The browser is downloaded from Citro Labs, verified and extracted without running its installer. Browser binaries remain subject to [Citro Labs' terms](https://lite.ego.app/terms).
+Unofficial, per-user Windows x64 packaging for software distributed outside Scoop.
+
+| Package | Source | Notes |
+| --- | --- | --- |
+| `ego-lite` | [Ego Lite](https://lite.ego.app/) | Browser binaries remain subject to [Citro Labs' terms](https://lite.ego.app/terms). |
+| `zfm` | [ZFM](https://github.com/helloxz/zfm) | Uses the official portable ZIP. Installing or updating it through Scoop keeps one package source for users. |
 
 ## Installation
 
-After the first verified release has been published:
-
 ```powershell
 scoop bucket add personal https://github.com/TakiGuan/scoop-bucket
+```
+
+### ZFM
+
+```powershell
+scoop install personal/zfm
+zfm
+```
+
+Install and update ZFM through Scoop:
+
+```powershell
+scoop update zfm
+```
+
+ZFM's in-app updater can replace files managed by Scoop. Leave automatic installation off and decline in-app update prompts. Close ZFM before updating or uninstalling it.
+
+### Ego Lite
+
+```powershell
 scoop install personal/ego-lite
 ego
 ego-browser --version
@@ -24,11 +47,17 @@ The package preserves the existing green deployment layout. Starting with releas
 
 The launch wrappers register the actual selected version in the 32-bit view of HKCU, including after `scoop reset ego-lite@<version>`. Registration does not disable updates. This package does not install the vendor updater or remove an existing one. Always launch through `ego` or `ego-browser` so registration follows a reset.
 
-## Existing manual installation
+### Ego Lite: existing manual installation
 
 The previous Scoop-like script does not create Scoop installation metadata. Do not install this package over that directory. Close the browser, back up the application, shims and registry, and move the old application directory outside `scoop\apps` before installing. Move an existing `%LOCALAPPDATA%\Citro Labs\ego\User Data` directory into `<scoop>\persist\ego-lite\User Data` before installing so registration can create the junction without touching existing data. Never delete the profile to migrate.
 
-## Release workflow
+## Package synchronization
+
+The ZFM workflow checks the latest official GitHub release every six hours. It regenerates the manifest with Scoop `checkver`, verifies the official `SHA256SUMS.txt`, downloads the portable ZIP, checks its SHA-256, confirms `ZFM.exe` is present, and commits only after validation succeeds. The manifest always points at the upstream release asset, so this repository does not mirror the binary.
+
+Scheduled workflows run from the default branch and can be delayed. GitHub may disable schedules after prolonged repository inactivity. Run the workflow manually from Actions when immediate synchronization is required.
+
+### Ego Lite release workflow
 
 The workflow checks the official browser update endpoint every six hours. The upstream GitHub releases contain the SDK, not the browser. Scheduled jobs can be delayed and may stop after prolonged inactivity in a public repository.
 
@@ -53,6 +82,7 @@ Private repositories require Git authentication to add the bucket, and a token w
 ```powershell
 pwsh -NoProfile -File .\tests\Test-Ego.ps1
 pwsh -NoProfile -File .\tests\Test-Publish.ps1
+pwsh -NoProfile -File .\tests\Test-Zfm.ps1 -ScoopDirectory "$env:USERPROFILE\scoop\apps\scoop\current"
 pwsh -NoProfile -File .\scripts\Update-Ego.ps1 -Proxy http://127.0.0.1:10808
 ```
 

@@ -1,0 +1,32 @@
+{
+    "version": "0.4.0",
+    "description": "Native desktop file manager with a built-in image viewer and text editor.",
+    "homepage": "https://github.com/helloxz/zfm",
+    "license": "AGPL-3.0-only",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/helloxz/zfm/releases/download/v0.4.0/zfm-0.4.0-windows-amd64-portable.zip",
+            "hash": "44db98f9169e11740b016b4d4dba2c9c3a0d171bcae9b911a249bf5eda0871f1"
+        }
+    },
+    "bin": "ZFM.exe",
+    "shortcuts": [
+        [
+            "ZFM.exe",
+            "ZFM"
+        ]
+    ],
+    "notes": "Use 'scoop update zfm' for upgrades. Leave automatic installation off in ZFM and dismiss any in-app update offers to keep Scoop's installed version accurate.",
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/helloxz/zfm/releases/download/v$version/zfm-$version-windows-amd64-portable.zip"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS.txt",
+            "regex": "(?m)^$sha256\\s+\\./$basename\\s*$"
+        }
+    }
+}
