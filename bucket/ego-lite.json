@@ -34,8 +34,10 @@
     ]
   ],
   "shortcuts": [
-    "ego.exe",
-    "Ego Lite"
+    [
+      "ego.exe",
+      "Ego Lite"
+    ]
   ],
   "persist": "User Data",
   "post_install": "& \"$dir\\ego-scoop.ps1\" -Action Register -Directory $dir -Version $version",

@@ -91,7 +91,7 @@ $manifest = [ordered]@{
         '& "$dir\ego-scoop.ps1" -Action Prepare -Directory $dir -Version $version'
     )
     bin = @(@('ego.cmd', 'ego'), @('ego-browser.cmd', 'ego-browser'))
-    shortcuts = @(@('ego.exe', 'Ego Lite'))
+    shortcuts = @(, @('ego.exe', 'Ego Lite'))
     persist = 'User Data'
     post_install = '& "$dir\ego-scoop.ps1" -Action Register -Directory $dir -Version $version'
     pre_uninstall = '& "$dir\ego-scoop.ps1" -Action CheckStopped -Directory $dir -Version $version'
