@@ -1,12 +1,12 @@
 {
-    "version": "0.4.2",
+    "version": "0.5.0",
     "description": "Native desktop file manager with a built-in image viewer and text editor.",
     "homepage": "https://github.com/helloxz/zfm",
     "license": "AGPL-3.0-only",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/helloxz/zfm/releases/download/v0.4.2/zfm-0.4.2-windows-amd64-portable.zip",
-            "hash": "b7c1178fde3b4bf8bf1e4356800a685b6d7889645c88e6e3e38cf917f45c5957"
+            "url": "https://github.com/helloxz/zfm/releases/download/v0.5.0/zfm-0.5.0-windows-amd64-portable.zip",
+            "hash": "276b5d9049cbec4035ae479072e65b098c5f92d18049a5a7c59dec95ff17d5c9"
         }
     },
     "bin": "ZFM.exe",
