@@ -4,6 +4,7 @@ Unofficial, per-user Windows x64 packaging for software distributed outside Scoo
 
 | Package | Source | Notes |
 | --- | --- | --- |
+| `cua-driver` | [Cua Driver](https://github.com/trycua/cua) | Official Windows x64 release archive. Stops and restarts the background daemon on Scoop updates. |
 | `ego-lite` | [Ego Lite](https://lite.ego.app/) | Browser binaries remain subject to [Citro Labs' terms](https://lite.ego.app/terms). |
 | `zfm` | [ZFM](https://github.com/helloxz/zfm) | Uses the official portable ZIP. Installing or updating it through Scoop keeps one package source for users. |
 
@@ -12,6 +13,22 @@ Unofficial, per-user Windows x64 packaging for software distributed outside Scoo
 ```powershell
 scoop bucket add personal https://github.com/TakiGuan/scoop-bucket
 ```
+
+### Cua Driver
+
+```powershell
+scoop install personal/cua-driver
+cua-driver autostart enable
+cua-driver autostart kick
+```
+
+Upgrade through Scoop instead of `cua-driver update --apply`:
+
+```powershell
+scoop update cua-driver
+```
+
+`pre_install` and `pre_uninstall` stop the background daemon gracefully, and `post_install` restarts it via `autostart kick` when registered. If migrating from the official installer, run the old `uninstall.ps1` (or disable autostart and remove `%LOCALAPPDATA%\Programs\Cua\cua-driver`), point any MCP client config to `<scoop>\apps\cua-driver\current\cua-driver.exe`, and re-run `cua-driver autostart enable`.
 
 ### ZFM
 
@@ -83,6 +100,7 @@ Private repositories require Git authentication to add the bucket, and a token w
 pwsh -NoProfile -File .\tests\Test-Ego.ps1
 pwsh -NoProfile -File .\tests\Test-Publish.ps1
 pwsh -NoProfile -File .\tests\Test-Zfm.ps1 -ScoopDirectory "$env:USERPROFILE\scoop\apps\scoop\current"
+pwsh -NoProfile -File .\tests\Test-CuaDriver.ps1 -ScoopDirectory "$env:USERPROFILE\scoop\apps\scoop\current"
 pwsh -NoProfile -File .\scripts\Update-Ego.ps1 -Proxy http://127.0.0.1:10808
 ```
 

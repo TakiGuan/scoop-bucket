@@ -1,0 +1,62 @@
+{
+    "version": "0.76.1",
+    "description": "Cross-platform computer-use automation driver and MCP server.",
+    "homepage": "https://github.com/trycua/cua",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.76.1/cua-driver-rs-0.76.1-windows-x86_64.zip",
+            "hash": "85c0ee22b9acbf76bf3295c124998400fd04c19f2f560f502066cc0c64c12218",
+            "extract_dir": "cua-driver-rs-0.76.1-windows-x86_64"
+        }
+    },
+    "bin": "cua-driver.exe",
+    "pre_install": [
+        "$appRoot = Split-Path $dir",
+        "$exe = Join-Path $appRoot 'current\\cua-driver.exe'",
+        "if (-not (Test-Path -LiteralPath $exe)) { $exe = (Get-Command cua-driver -ErrorAction SilentlyContinue).Source }",
+        "if ($exe) { & $exe stop 2>$null | Out-Null }",
+        "$prefix = ([IO.Path]::GetFullPath($appRoot)).TrimEnd('\\') + '\\'",
+        "$deadline = (Get-Date).AddSeconds(3)",
+        "do {",
+        "    $procs = @(Get-CimInstance Win32_Process -Filter \"Name = 'cua-driver.exe' OR Name = 'cua-driver-uia.exe'\" | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) -and ($_.Name -ne 'cua-driver.exe' -or $_.CommandLine -match '\\bserve\\b') })",
+        "    if (-not $procs.Count) { break }",
+        "    Start-Sleep -Milliseconds 200",
+        "} while ((Get-Date) -lt $deadline)",
+        "foreach ($p in $procs) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }"
+    ],
+    "post_install": [
+        "if ((& \"$dir\\cua-driver.exe\" autostart status 2>$null) -like 'registered*') { & \"$dir\\cua-driver.exe\" autostart kick | Out-Null }"
+    ],
+    "pre_uninstall": [
+        "& \"$dir\\cua-driver.exe\" stop 2>$null | Out-Null",
+        "$prefix = ([IO.Path]::GetFullPath((Split-Path $dir))).TrimEnd('\\') + '\\'",
+        "$deadline = (Get-Date).AddSeconds(3)",
+        "do {",
+        "    $procs = @(Get-CimInstance Win32_Process -Filter \"Name = 'cua-driver.exe' OR Name = 'cua-driver-uia.exe'\" | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) -and ($_.Name -ne 'cua-driver.exe' -or $_.CommandLine -match '\\bserve\\b') })",
+        "    if (-not $procs.Count) { break }",
+        "    Start-Sleep -Milliseconds 200",
+        "} while ((Get-Date) -lt $deadline)",
+        "foreach ($p in $procs) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }"
+    ],
+    "notes": [
+        "Run 'cua-driver autostart enable' once after initial install to register the logon daemon on Scoop's current path.",
+        "Use 'scoop update cua-driver' for upgrades instead of 'cua-driver update --apply'. The background daemon stops before updates and restarts via 'autostart kick' when registered."
+    ],
+    "checkver": {
+        "url": "https://api.github.com/repos/trycua/cua/releases?per_page=100",
+        "regex": "\"tag_name\"\\s*:\\s*\"cua-driver-rs-v(\\d+\\.\\d+\\.\\d+)\""
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v$version/cua-driver-rs-$version-windows-x86_64.zip",
+                "extract_dir": "cua-driver-rs-$version-windows-x86_64"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS",
+            "regex": "(?m)^$sha256\\s+$basename\\s*$"
+        }
+    }
+}
