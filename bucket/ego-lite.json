@@ -46,7 +46,7 @@
     "script": "& \"$dir\\ego-scoop.ps1\" -Action Unregister -Directory $dir -Version $version"
   },
   "notes": [
-    "User data is stored in Scoop persist and linked from %LOCALAPPDATA%\\Citro Labs\\ego\\User Data.",
+    "User data is stored in Scoop persist, with a junction at %LOCALAPPDATA%\\Citro Labs\\ego\\User Data.",
     "Close Ego before updating. The pv registration tracks the real selected version.",
     "The vendor updater is not installed. Existing updater services are not changed."
   ]

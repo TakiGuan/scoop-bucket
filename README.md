@@ -43,7 +43,7 @@ scoop update
 scoop update ego-lite
 ```
 
-The package preserves the existing green deployment layout. Starting with releases built from this branch, user data is stored in Scoop `persist\ego-lite\User Data` and linked from `%LOCALAPPDATA%\Citro Labs\ego\User Data` via an NTFS junction. The executable path uses Chromium's default product mode, with app GUID `{A1C510F7-9F72-4268-BFF2-1483F1902A8B}`. The official download uses the Lite app GUID `{712B23BF-E734-4038-BE42-D5736B6D9570}`. These are different selectors and must not be substituted for one another.
+The package preserves the existing green deployment layout. Starting with releases built from this branch, user data is stored in Scoop `persist\ego-lite\User Data`, with an NTFS junction at `%LOCALAPPDATA%\Citro Labs\ego\User Data`. The executable path uses Chromium's default product mode, with app GUID `{A1C510F7-9F72-4268-BFF2-1483F1902A8B}`. The official download uses the Lite app GUID `{712B23BF-E734-4038-BE42-D5736B6D9570}`. These are different selectors and must not be substituted for one another.
 
 The launch wrappers register the actual selected version in the 32-bit view of HKCU, including after `scoop reset ego-lite@<version>`. Registration does not disable updates. This package does not install the vendor updater or remove an existing one. Always launch through `ego` or `ego-browser` so registration follows a reset.
 
