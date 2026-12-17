@@ -36,7 +36,8 @@
   "shortcuts": [
     [
       "ego.exe",
-      "Ego Lite"
+      "Ego Lite",
+      "--force-renderer-accessibility=basic"
     ]
   ],
   "persist": "User Data",

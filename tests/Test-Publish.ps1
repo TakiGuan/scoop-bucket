@@ -67,7 +67,9 @@ function Test-EgoPayload { }
     Assert (Test-Path $manifestPath) 'First publication must create the bucket manifest'
     $publishedManifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
     Assert ($publishedManifest.shortcuts.Count -eq 1 -and $publishedManifest.shortcuts[0] -is [object[]] -and
-        $publishedManifest.shortcuts[0][0] -eq 'ego.exe' -and $publishedManifest.shortcuts[0][1] -eq 'Ego Lite') 'Shortcuts must serialize as an array of arrays'
+        $publishedManifest.shortcuts[0].Count -eq 3 -and
+        $publishedManifest.shortcuts[0][0] -eq 'ego.exe' -and $publishedManifest.shortcuts[0][1] -eq 'Ego Lite' -and
+        $publishedManifest.shortcuts[0][2] -eq '--force-renderer-accessibility=basic') 'Shortcuts must serialize as an array of arrays'
     Assert (-not $fake.Release.draft) 'The manifest must refer to a published release'
     Assert (@($fake.Calls | Where-Object { $_ -eq 'release upload' }).Count -eq $uploads) 'A retry must reuse verified draft assets'
     Assert ((Get-FileHash "$temp\failed\scoop-support.zip").Hash -eq (Get-FileHash "$temp\retry\scoop-support.zip").Hash) 'Support archives must be reproducible'
