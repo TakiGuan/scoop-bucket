@@ -1,13 +1,13 @@
 {
-    "version": "0.76.7",
+    "version": "0.76.8",
     "description": "Cross-platform computer-use automation driver and MCP server.",
     "homepage": "https://github.com/trycua/cua",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.76.7/cua-driver-rs-0.76.7-windows-x86_64.zip",
-            "hash": "72659ae081c8d0bdbd907992b40b4618d459b19f9fe0bd894ce24ba3065e5d31",
-            "extract_dir": "cua-driver-rs-0.76.7-windows-x86_64"
+            "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.76.8/cua-driver-rs-0.76.8-windows-x86_64.zip",
+            "hash": "fb8b99777d09eb85fea34438cb4ce66ebb09f21176404080b696f984d25e0c09",
+            "extract_dir": "cua-driver-rs-0.76.8-windows-x86_64"
         }
     },
     "bin": "cua-driver.exe",
