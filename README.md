@@ -4,7 +4,7 @@ Unofficial, per-user Windows x64 packaging for software distributed outside Scoo
 
 | Package | Source | Notes |
 | --- | --- | --- |
-| `cua-driver` | [Cua Driver](https://github.com/trycua/cua) | Official Windows x64 release archive. Stops and restarts the background daemon on Scoop updates. |
+| `cua-driver` | [Cua Driver](https://github.com/trycua/cua) | Official Windows x64 release archive. Checks that cua-driver is stopped before Scoop updates or uninstalls. |
 | `ego-lite` | [Ego Lite](https://lite.ego.app/) | Browser binaries remain subject to [Citro Labs' terms](https://lite.ego.app/terms). |
 | `zfm` | [ZFM](https://github.com/helloxz/zfm) | Uses the official portable ZIP. Installing or updating it through Scoop keeps one package source for users. |
 
@@ -18,17 +18,17 @@ scoop bucket add personal https://github.com/TakiGuan/scoop-bucket
 
 ```powershell
 scoop install personal/cua-driver
-cua-driver autostart enable
-cua-driver autostart kick
 ```
 
-Upgrade through Scoop instead of `cua-driver update --apply`:
+Point your MCP client config to `<scoop>\apps\cua-driver\current\cua-driver.exe`.
+
+Exit any running agent or MCP client before upgrading through Scoop instead of `cua-driver update --apply`:
 
 ```powershell
 scoop update cua-driver
 ```
 
-`pre_install` and `pre_uninstall` stop the background daemon gracefully, and `post_install` restarts it via `autostart kick` when registered. If migrating from the official installer, run the old `uninstall.ps1` (or disable autostart and remove `%LOCALAPPDATA%\Programs\Cua\cua-driver`), point any MCP client config to `<scoop>\apps\cua-driver\current\cua-driver.exe`, and re-run `cua-driver autostart enable`.
+`pre_install` and `pre_uninstall` abort if `cua-driver.exe` or `cua-driver-uia.exe` is still running under Scoop. If migrating from an older scheduled-task setup, run `cua-driver autostart disable` once. If migrating from the official installer, run the old `uninstall.ps1` (or disable autostart and remove `%LOCALAPPDATA%\Programs\Cua\cua-driver`).
 
 ### ZFM
 

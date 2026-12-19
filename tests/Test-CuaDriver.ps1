@@ -21,7 +21,7 @@ Assert ($url -match [regex]::Escape("/cua-driver-rs-v$($manifest.version)/")) 'T
 Assert ($extractDir -eq "cua-driver-rs-$($manifest.version)-windows-x86_64") 'The extract_dir must match the archive root'
 Assert ($hash -match '^[a-fA-F0-9]{64}$') 'The SHA-256 must be valid'
 Assert ($manifest.bin -eq 'cua-driver.exe') 'Scoop must expose cua-driver.exe'
-Assert ($null -ne $manifest.pre_install -and $null -ne $manifest.post_install -and $null -ne $manifest.pre_uninstall) 'Lifecycle hooks must be present'
+Assert ($null -ne $manifest.pre_install -and $null -eq $manifest.post_install -and $null -ne $manifest.pre_uninstall) 'Lifecycle hooks must match direct MCP mode'
 
 $temp = Join-Path ([IO.Path]::GetTempPath()) ('cua-driver-test-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $temp | Out-Null
