@@ -1,5 +1,5 @@
 {
-  "version": "0.6.5.39",
+  "version": "0.6.6.28",
   "description": "Ego browser and agent CLI, extracted from the signed official Windows package.",
   "homepage": "https://lite.ego.app/",
   "license": {
@@ -10,12 +10,12 @@
   "architecture": {
     "64bit": {
       "hash": [
-        "ecb30a602aece79026d3794dd37c39fc27d8c6c302fd47e625f723a19a829615",
+        "db7cc6dff38119521cb9294009d7cd5c14a4bf0657c1a796a5fdb99b3a982548",
         "7502956109f671d9d569b183276f700aa90df12e4d5a4d656a338af6f198ddc7"
       ],
       "url": [
-        "https://github.com/TakiGuan/scoop-bucket/releases/download/ego-lite-0.6.5.39/ego-0.6.5.39-x64.crx3",
-        "https://github.com/TakiGuan/scoop-bucket/releases/download/ego-lite-0.6.5.39/scoop-support.zip"
+        "https://github.com/TakiGuan/scoop-bucket/releases/download/ego-lite-0.6.6.28/ego-0.6.6.28-x64.crx3",
+        "https://github.com/TakiGuan/scoop-bucket/releases/download/ego-lite-0.6.6.28/scoop-support.zip"
       ]
     }
   },
